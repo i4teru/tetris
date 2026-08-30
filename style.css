@@ -1,0 +1,266 @@
+/* Material Design 라이트 테마 (기본 테마인 Indigo + Pink) */
+
+:root {
+  --background: #FAFAFA;        /* Grey 50 */
+  --surface: #FFFFFF;
+  --primary: #3F51B5;           /* Indigo 500 */
+  --primary-dark: #303F9F;      /* Indigo 700 */
+  --secondary: #FF4081;         /* Pink A200 */
+  --on-surface: #212121;        /* 검정 87% */
+  --on-surface-muted: #757575;  /* 검정 60% */
+  --divider: #E0E0E0;           /* Grey 300 */
+
+  /* Material elevation */
+  --elevation-1: 0 1px 3px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .24);
+  --elevation-2: 0 3px 6px rgba(0, 0, 0, .16), 0 3px 6px rgba(0, 0, 0, .23);
+  --elevation-4: 0 4px 8px rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .19);
+  --elevation-8: 0 8px 17px rgba(0, 0, 0, .2), 0 6px 20px rgba(0, 0, 0, .19);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--background);
+  color: var(--on-surface);
+  /* 웹폰트를 받아오지 않는다. Roboto가 설치돼 있으면 쓰고 없으면 시스템 폰트로 떨어진다 */
+  font-family: Roboto, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+
+.game {
+  width: 100%;
+  max-width: 560px;
+}
+
+.title {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 8px;
+  color: var(--primary);
+}
+
+.layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* ── 보드 ─────────────────────────────────────────── */
+
+.board-wrap {
+  position: relative;
+  line-height: 0;
+  border-radius: 4px;
+  box-shadow: var(--elevation-2);
+}
+
+#board {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+/* ── 다이얼로그 (게임 오버 / 일시정지) ────────────── */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .32);
+  border-radius: 4px;
+}
+
+.scrim[hidden] {
+  display: none;
+}
+
+.dialog {
+  min-width: 200px;
+  padding: 24px;
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--elevation-8);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: var(--on-surface);
+}
+
+.dialog-score {
+  margin: 16px 0 0;
+  font-size: 40px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+
+.dialog-score[hidden] {
+  display: none;
+}
+
+.dialog-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--on-surface-muted);
+}
+
+/* ── 사이드 패널 ──────────────────────────────────── */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 144px;
+}
+
+.stat {
+  padding: 8px 16px;
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--elevation-1);
+}
+
+.stat h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .5px;
+  color: var(--on-surface-muted);
+}
+
+.stat p {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+#next {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 4px 0;
+}
+
+/* Material contained button */
+.button {
+  padding: 8px 16px;
+  min-height: 36px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--elevation-2);
+  cursor: pointer;
+  transition: background-color .2s, box-shadow .2s;
+}
+
+.button:hover {
+  background: var(--primary-dark);
+  box-shadow: var(--elevation-4);
+}
+
+.button:active {
+  box-shadow: var(--elevation-8);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+/* Material outlined button — BGM 토글용. 주 동작인 '새 게임'과 위계를 구분한다 */
+.button--outlined {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--divider);
+  box-shadow: none;
+  letter-spacing: .5px;
+  text-transform: none;
+}
+
+.button--outlined:hover {
+  background: rgba(63, 81, 181, .08);
+  box-shadow: none;
+}
+
+.button--outlined:active {
+  background: rgba(63, 81, 181, .16);
+  box-shadow: none;
+}
+
+/* ── 조작법 ───────────────────────────────────────── */
+
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--on-surface-muted);
+}
+
+kbd {
+  padding: 1px 6px;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  box-shadow: var(--elevation-1);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--on-surface);
+}
+
+/* ── 좁은 화면에서는 패널을 보드 아래로 ───────────── */
+
+@media (max-width: 460px) {
+  .layout {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 300px;
+  }
+
+  .stat {
+    flex: 1 1 80px;
+  }
+
+  .button {
+    flex: 1 1 100%;
+  }
+}
