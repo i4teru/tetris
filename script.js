@@ -1,5 +1,10 @@
 'use strict';
 
+import {
+  initAuth, isReady, signUp, signIn, signOut,
+  saveScore, fetchBestScore, displayName
+} from './supabase.js';
+
 /* ── 상수 ───────────────────────────────────────────── */
 
 const COLS = 10;
@@ -57,6 +62,18 @@ const overlayScoreEl = document.getElementById('overlay-score');
 const overlayTextEl = document.getElementById('overlay-text');
 const restartButton = document.getElementById('restart');
 const soundButton = document.getElementById('sound');
+const bestEl = document.getElementById('best');
+const overlaySaveEl = document.getElementById('overlay-save');
+
+const authEl = document.getElementById('auth');
+const authFormEl = document.getElementById('auth-form');
+const authEmailEl = document.getElementById('auth-email');
+const authPasswordEl = document.getElementById('auth-password');
+const authSignupButton = document.getElementById('auth-signup');
+const authAccountEl = document.getElementById('auth-account');
+const authNameEl = document.getElementById('auth-name');
+const authSignoutButton = document.getElementById('auth-signout');
+const authMessageEl = document.getElementById('auth-message');
 
 /* ── 게임 상태 ──────────────────────────────────────── */
 
@@ -247,6 +264,7 @@ function spawn() {
     gameOver = true;
     stopMusic();
     showOverlay('GAME OVER', 'R 키를 눌러 다시 시작', score);
+    submitScore(); // 점수·라인·레벨은 이 시점에 이미 확정되어 있다
   }
 }
 
@@ -367,6 +385,7 @@ function showOverlay(title, text, finalScore) {
 
 function hideOverlay() {
   overlayEl.hidden = true;
+  overlaySaveEl.hidden = true;
 }
 
 /* ── 게임 루프 ──────────────────────────────────────── */
@@ -424,6 +443,9 @@ function releaseKeys() {
 }
 
 document.addEventListener('keydown', event => {
+  // 로그인 폼에 타이핑 중일 때 방향키·스페이스·r·p·m이 게임을 조작하면 안 된다
+  if (event.target && event.target.closest && event.target.closest('input, button')) return;
+
   const key = event.key;
 
   ensureMusic(); // 첫 키 입력이 곧 오디오 재생 허가다
@@ -704,6 +726,124 @@ function updateSoundButton() {
   soundButton.textContent = musicEnabled ? '🔊 BGM' : '🔇 BGM';
   soundButton.setAttribute('aria-pressed', String(musicEnabled));
 }
+
+
+/* ── 로그인과 점수 기록 ─────────────────────────── */
+
+let currentUser = null;
+
+function setAuthMessage(text, isError) {
+  authMessageEl.textContent = text;
+  authMessageEl.hidden = !text;
+  authMessageEl.classList.toggle('is-error', Boolean(isError));
+}
+
+function setSaveMessage(text) {
+  overlaySaveEl.textContent = text;
+  overlaySaveEl.hidden = !text;
+}
+
+// Supabase가 돌려주는 메시지는 영어라 자주 나오는 것만 한글로 바꿔 준다
+function authErrorText(error) {
+  const message = (error && error.message) || '';
+  if (/Invalid login credentials/i.test(message)) return '이메일 또는 비밀번호가 맞지 않습니다.';
+  if (/User already registered/i.test(message)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
+  if (/Password should be at least/i.test(message)) return '비밀번호는 6자 이상이어야 합니다.';
+  if (/Unable to validate email/i.test(message)) return '이메일 형식을 확인해 주세요.';
+  return message || '요청을 처리하지 못했습니다.';
+}
+
+// 로그인/가입/로그아웃 중에는 버튼을 잠근다
+async function runAuthAction(action) {
+  const buttons = authEl.querySelectorAll('button');
+  buttons.forEach(button => { button.disabled = true; });
+  setAuthMessage('');
+
+  try {
+    await action();
+  } catch (error) {
+    setAuthMessage(authErrorText(error), true);
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
+function handleAuthChange(user) {
+  currentUser = user;
+
+  authFormEl.hidden = Boolean(user);
+  authAccountEl.hidden = !user;
+  if (user) {
+    authNameEl.textContent = displayName(user);
+    authPasswordEl.value = '';
+  }
+
+  refreshBest();
+}
+
+function refreshBest() {
+  if (!isReady() || !currentUser) {
+    bestEl.textContent = '-';
+    return Promise.resolve();
+  }
+
+  return fetchBestScore()
+    .then(best => { bestEl.textContent = best === null ? '-' : best; })
+    .catch(error => {
+      console.error('[supabase] 최고 점수를 불러오지 못했습니다.', error);
+      bestEl.textContent = '-';
+    });
+}
+
+// 게임 오버 시 한 판의 결과를 남긴다
+function submitScore() {
+  if (!isReady()) return;              // 라이브러리를 못 불러온 경우 조용히 넘어간다
+  if (!currentUser) {
+    setSaveMessage('로그인하면 기록이 저장됩니다');
+    return;
+  }
+
+  const played = { score: score, lines: lines, level: level };
+  setSaveMessage('기록 저장 중…');
+
+  saveScore(played)
+    .then(() => {
+      setSaveMessage('기록 저장됨');
+      return refreshBest();
+    })
+    .catch(error => {
+      console.error('[supabase] 기록을 저장하지 못했습니다.', error);
+      setSaveMessage('기록 저장 실패');
+    });
+}
+
+authFormEl.addEventListener('submit', event => {
+  event.preventDefault();
+  runAuthAction(() => signIn(authEmailEl.value, authPasswordEl.value));
+});
+
+authSignupButton.addEventListener('click', () => {
+  if (!authFormEl.reportValidity()) return; // type="button"이라 검사를 직접 부른다
+
+  runAuthAction(async () => {
+    const { needsEmailConfirm } = await signUp(authEmailEl.value, authPasswordEl.value);
+    if (needsEmailConfirm) setAuthMessage('가입 확인 메일을 보냈습니다. 메일의 링크를 눌러 주세요.');
+  });
+});
+
+authSignoutButton.addEventListener('click', () => {
+  runAuthAction(() => signOut());
+});
+
+// CDN에서 라이브러리를 받아오므로 실패할 수 있다.
+// 실패하면 로그인 영역을 숨긴 채로 두고 게임은 그대로 돌아간다.
+initAuth(handleAuthChange).then(available => {
+  if (available) {
+    authEl.hidden = false;
+  } else {
+    console.warn('[supabase] 로그인 기능을 사용할 수 없습니다. 게임은 정상 동작합니다.');
+  }
+});
 
 /* ── 시작 ───────────────────────────────────────────── */
 

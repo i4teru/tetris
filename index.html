@@ -10,6 +10,24 @@
   <main class="game">
     <h1 class="title">TETRIS</h1>
 
+    <section id="auth" class="auth" hidden>
+      <form id="auth-form" class="auth-form">
+        <input id="auth-email" class="field" type="email" placeholder="이메일"
+               autocomplete="email" required>
+        <input id="auth-password" class="field" type="password" placeholder="비밀번호 (6자 이상)"
+               autocomplete="current-password" minlength="6" required>
+        <button id="auth-signin" class="button" type="submit">로그인</button>
+        <button id="auth-signup" class="button button--outlined" type="button">가입</button>
+      </form>
+
+      <div id="auth-account" class="auth-account" hidden>
+        <span id="auth-name" class="auth-name"></span>
+        <button id="auth-signout" class="button button--outlined" type="button">로그아웃</button>
+      </div>
+
+      <p id="auth-message" class="auth-message" hidden></p>
+    </section>
+
     <div class="layout">
       <div class="board-wrap">
         <canvas id="board" width="300" height="600"></canvas>
@@ -19,6 +37,7 @@
             <p id="overlay-title" class="dialog-title"></p>
             <p id="overlay-score" class="dialog-score" hidden></p>
             <p id="overlay-text" class="dialog-text"></p>
+            <p id="overlay-save" class="dialog-text dialog-save" hidden></p>
           </div>
         </div>
       </div>
@@ -35,6 +54,10 @@
         <section class="stat">
           <h2>LEVEL</h2>
           <p id="level">1</p>
+        </section>
+        <section class="stat">
+          <h2>BEST</h2>
+          <p id="best">-</p>
         </section>
         <section class="stat">
           <h2>NEXT</h2>
@@ -56,6 +79,6 @@
     </ul>
   </main>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
